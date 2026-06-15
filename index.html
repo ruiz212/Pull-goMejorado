@@ -139,9 +139,44 @@
 
     <div class="config-footer">
       <div class="price-tag">$129.00 USD</div>
-      <button class="checkout-btn" style="width: 100%; font-size: 0.9rem;">PRE-ORDENAR</button>
+      <button class="checkout-btn" id="btn-open-checkout" style="width: 100%; font-size: 0.9rem;">PRE-ORDENAR</button>
     </div>
   </aside>
+
+  <!-- MODAL DE PRE-ORDEN (RESERVA) -->
+  <div id="checkout-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Completa tu Reserva</h2>
+        <button id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Estás a un paso de reservar tu Pull & Go configurado a medida.</p>
+        <form id="reservation-form">
+          <div class="form-group">
+            <label for="res-nombre">Nombre Completo</label>
+            <input type="text" id="res-nombre" required placeholder="Ej. Zair Ruiz">
+          </div>
+          <div class="form-group">
+            <label for="res-correo">Correo Electrónico</label>
+            <input type="email" id="res-correo" required placeholder="correo@ejemplo.com">
+          </div>
+          <div class="form-group">
+            <label for="res-telefono">Teléfono</label>
+            <input type="tel" id="res-telefono" required placeholder="+52 000 000 0000">
+          </div>
+          
+          <button type="submit" class="submit-res-btn">CONFIRMAR RESERVA</button>
+        </form>
+        <div id="res-success-msg" class="hidden success-msg">
+          ✅ ¡Reserva confirmada con éxito! Nos pondremos en contacto pronto.
+        </div>
+        <div id="res-error-msg" class="hidden error-msg">
+          ❌ Hubo un error al procesar tu reserva. Intenta nuevamente.
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>

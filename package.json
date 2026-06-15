@@ -4,14 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/start-dev.js",
     "build": "vite build",
+    "start": "node server.js",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "concurrently": "^10.0.3",
     "vite": "^8.0.12"
   },
   "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongoose": "^9.7.0",
     "three": "^0.184.0"
   }
 }

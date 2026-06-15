@@ -1,4 +1,5 @@
-import { updateState } from './state.js';
+import { updateState, state } from './state.js';
+import { saveReservation } from './api.js';
 
 export function setupUI(initialState) {
   // --- MODO DISEÑO INTERACTIVO ---
@@ -8,7 +9,6 @@ export function setupUI(initialState) {
   if (btnEnter) {
     btnEnter.addEventListener('click', () => {
       document.body.classList.add('design-mode');
-      // Forzar al slider a reflejar el estado actual
       const geoSlider = document.getElementById('geometria-slider');
       if (geoSlider) {
         updateState({ estadoGeometria: parseFloat(geoSlider.value) });
@@ -19,6 +19,68 @@ export function setupUI(initialState) {
   if (btnExit) {
     btnExit.addEventListener('click', () => {
       document.body.classList.remove('design-mode');
+    });
+  }
+
+  // --- MODAL DE PRE-ORDEN (RESERVA) ---
+  const btnOpenCheckout = document.getElementById('btn-open-checkout');
+  const btnCloseModal = document.getElementById('btn-close-modal');
+  const checkoutModal = document.getElementById('checkout-modal');
+  const reservationForm = document.getElementById('reservation-form');
+  const successMsg = document.getElementById('res-success-msg');
+  const errorMsg = document.getElementById('res-error-msg');
+
+  if (btnOpenCheckout && checkoutModal) {
+    btnOpenCheckout.addEventListener('click', () => {
+      checkoutModal.classList.remove('hidden');
+      successMsg.classList.add('hidden');
+      errorMsg.classList.add('hidden');
+      reservationForm.reset();
+    });
+  }
+
+  if (btnCloseModal && checkoutModal) {
+    btnCloseModal.addEventListener('click', () => {
+      checkoutModal.classList.add('hidden');
+    });
+  }
+
+  if (reservationForm) {
+    reservationForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const nombre = document.getElementById('res-nombre').value;
+      const correo = document.getElementById('res-correo').value;
+      const telefono = document.getElementById('res-telefono').value;
+
+      // Desactivar botón mientras carga
+      const submitBtn = reservationForm.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerText;
+      submitBtn.innerText = 'PROCESANDO...';
+      submitBtn.disabled = true;
+
+      const result = await saveReservation({
+        nombre,
+        correo,
+        telefono,
+        configuracion: state // Enviamos el estado actual del bolso
+      });
+
+      submitBtn.innerText = originalText;
+      submitBtn.disabled = false;
+
+      if (result.success) {
+        successMsg.classList.remove('hidden');
+        errorMsg.classList.add('hidden');
+        reservationForm.reset();
+        // Opcional: Cerrar el modal después de 3 segundos
+        setTimeout(() => {
+          checkoutModal.classList.add('hidden');
+        }, 3000);
+      } else {
+        errorMsg.classList.remove('hidden');
+        successMsg.classList.add('hidden');
+      }
     });
   }
 
