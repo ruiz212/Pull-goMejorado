@@ -422,12 +422,21 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
     bottom: 0;
     right: 0;
     width: 100%;
-    height: 55vh;
-    padding: 1.2rem;
+    height: 60vh;
+    padding: 1rem;
     border-left: none;
     border-top: 1px solid rgba(255,255,255,0.05);
     border-radius: 20px 20px 0 0;
     animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .design-header {
+    margin-bottom: 1rem;
+  }
+  .config-panel {
+    padding: 1rem;
+  }
+  .config-panels-vertical {
+    gap: 1rem;
   }
   .story-section {
     align-items: flex-end; /* Text at the bottom on mobile */

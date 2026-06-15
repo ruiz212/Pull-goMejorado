@@ -378,10 +378,10 @@ export function setMobileDesignModeOffset(isActive) {
   if (window.innerWidth <= 1000 && controls) {
     if (isActive) {
       // Sube visualmente el bolso bajando el objetivo de la cámara
-      controls.target.set(0, -1.2, 0); 
+      controls.target.set(0, -1.5, 0); // Empuja el bolso bien arriba (para dejar 60vh al panel)
     } else {
-      // Regresa al centro
-      controls.target.set(0, 0.5, 0); 
+      // Regresa al offset normal de móvil
+      controls.target.set(0, baseTarget.y, 0); 
     }
   }
 }
