@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-let scene, camera, renderer, controls, envMap;
+let scene, camera, renderer, composer, controls, envMap;
 let rainParticles, rainGeo;
 let energyParticles, energyGeo;
 let holoGrid, mouseLight;
@@ -75,13 +78,33 @@ export function initScene(canvas) {
   camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(0, 1.2, 3.5);
 
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer = new THREE.WebGLRenderer({ 
+    canvas, 
+    antialias: true,
+    powerPreference: "high-performance",
+    alpha: false
+  });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.3;
+  renderer.toneMappingExposure = 1.2; // Ligeramente más oscuro para que resalte el Bloom
+  renderer.outputColorSpace = THREE.SRGBColorSpace; // Corrección de color precisa
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap; // Sombras cinematográficas ultra suaves
+
+  // ─── Post-Processing (Cine / Efectos de Luz) ───
+  const renderScene = new RenderPass(scene, camera);
+  // UnrealBloomPass(resolution, strength, radius, threshold)
+  const bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight), 
+    0.6, // Fuerza del brillo
+    0.8, // Radio del brillo
+    0.5  // Threshold (solo brilla lo que sea más brillante que 0.5)
+  );
+  
+  composer = new EffectComposer(renderer);
+  composer.addPass(renderScene);
+  composer.addPass(bloomPass);
 
   // ─── HDRI de estudio como fuente PRINCIPAL de iluminación ───
   const studioEnv = generateStudioHDRI(renderer);
@@ -198,7 +221,7 @@ export function initScene(canvas) {
 
   window.addEventListener('resize', onResize);
 
-  return { scene, camera, renderer, controls };
+  return { scene, camera, renderer, composer, controls };
 }
 
 function onResize() {
@@ -206,6 +229,7 @@ function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  if (composer) composer.setSize(window.innerWidth, window.innerHeight);
 }
 
 // Variables para la cámara dinámica adaptables a móvil
@@ -342,7 +366,11 @@ export function animate() {
     }
   }
   
-  if (renderer && scene && camera) renderer.render(scene, camera);
+  if (composer) {
+    composer.render();
+  } else if (renderer && scene && camera) {
+    renderer.render(scene, camera);
+  }
 }
 
 // NUEVO: Función para acomodar el modelo en dispositivos móviles
