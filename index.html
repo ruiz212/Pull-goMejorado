@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pull & Go Bag — Storytelling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  
+  <!-- BACKGROUND 3D -->
+  <div class="canvas-container">
+    <canvas id="webgl-canvas"></canvas>
+    <div id="model-status" class="loading-status">
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- NARRATIVE CONTENT -->
+  <main class="scroll-container" id="scroll-story">
+    
+    <!-- Sección 1: Hero -->
+    <section class="story-section hero-section" id="section-hero">
+      <div class="content-block center-text">
+        <h1 class="hero-title">PULL & GO</h1>
+        <p class="hero-subtitle">El diseño que desafía la geometría.</p>
+        <div class="scroll-indicator">
+          <span>Descubre la magia</span>
+          <div class="arrow-down">↓</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 2: La Transformación -->
+    <section class="story-section left-align" id="section-transform">
+      <div class="content-block">
+        <h2 class="section-title">De Tapete a Bolso.</h2>
+        <p class="section-text">
+          No es un bolso tradicional. Comienza como un círculo perfecto que puedes usar como tapete protector. Al tirar de las correas, el sistema de <strong>14 pasadores asimétricos</strong> colapsa la tela creando una estructura rígida y hermosa al instante.
+        </p>
+      </div>
+    </section>
+
+    <!-- Sección 3: Materiales -->
+    <section class="story-section right-align" id="section-materials">
+      <div class="content-block">
+        <h2 class="section-title">Ingeniería en Texturas.</h2>
+        <p class="section-text">
+          Tela de nylon militar de alta resistencia con entramado procedural que soporta las tensiones reales. Correas de cuero premium o nylon táctico diseñadas para durar toda la vida.
+        </p>
+      </div>
+    </section>
+
+    <!-- Sección Final: Call to Action -->
+    <section class="story-section hero-section" id="section-cta">
+      <div class="content-block center-text">
+        <h2 class="section-title">Llegó tu momento.</h2>
+        <p class="section-text" style="margin-bottom: 3rem;">Configura tu estilo en nuestro estudio interactivo 3D. Rota, explora texturas y experimenta el mecanismo con tus propias manos.</p>
+        <button id="btn-enter-design" class="checkout-btn">DISEÑA TU BOLSO</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- PANEL MODO DISEÑO INTERACTIVO -->
+  <aside id="design-panel">
+    <div class="design-header">
+      <h2>Estudio de Diseño</h2>
+      <button id="btn-exit-design" class="close-btn">✕ Cerrar</button>
+    </div>
+
+    <div class="config-panels-vertical">
+      
+      <div class="config-panel">
+        <h3>Mecánica Interactiva</h3>
+        <p style="font-size: 0.8rem; color: #a1a1a6; margin-bottom: 1rem;">Usa el ratón para rotar el modelo libremente.</p>
+        <div class="slider-container">
+          <span class="label">Tapete</span>
+          <input type="range" id="geometria-slider" min="0" max="1" step="0.01" value="1">
+          <span class="label">Bolso</span>
+        </div>
+      </div>
+
+      <div class="config-panel">
+        <h3>Diseño Exterior</h3>
+        <div class="tabs">
+          <button class="tab-btn active" data-target="tab-pattern">Estampados Limitados</button>
+          <button class="tab-btn" data-target="tab-solid">Colores Sólidos</button>
+        </div>
+
+        <div id="tab-pattern" class="tab-content active">
+          <div class="pattern-grid">
+            <button class="pattern-btn active" data-pattern="camuflaje" style="background-image: url('/textures/camo_albedo.png')">
+              <span class="tooltip">Camo Clásico</span><div class="selected-ring"></div>
+            </button>
+            <button class="pattern-btn" data-pattern="bonsai" style="background-image: url('/textures/bonsai_albedo.png')">
+              <span class="tooltip">Zen Bonsai</span><div class="selected-ring"></div>
+            </button>
+            <button class="pattern-btn" data-pattern="racing" style="background-image: url('/textures/racing_albedo.png')">
+              <span class="tooltip">F1 Racing</span><div class="selected-ring"></div>
+            </button>
+            <button class="pattern-btn" data-pattern="tokyo" style="background-image: url('/textures/tokyo_albedo.png')">
+              <span class="tooltip">Tokyo Neon</span><div class="selected-ring"></div>
+            </button>
+          </div>
+        </div>
+
+        <div id="tab-solid" class="tab-content">
+          <div class="color-picker-container">
+            <input type="color" id="custom-color-picker" value="#1a1e2e">
+            <div class="color-picker-ui">
+              <div class="color-preview" id="color-preview" style="background-color: #1a1e2e;"></div>
+              <span>Color Personalizado Libre</span>
+            </div>
+          </div>
+          
+          <div class="swatches">
+            <button class="swatch-btn active" data-color="#1a1e2e" style="background-color: #1a1e2e;"></button>
+            <button class="swatch-btn" data-color="#5a1818" style="background-color: #5a1818;"></button>
+            <button class="swatch-btn" data-color="#1a3b5c" style="background-color: #1a3b5c;"></button>
+            <button class="swatch-btn" data-color="#3c4a2a" style="background-color: #3c4a2a;"></button>
+            <button class="swatch-btn" data-color="#c5a059" style="background-color: #c5a059;"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="config-panel">
+        <h3>Material de Correas</h3>
+        <div class="btn-group-vertical">
+          <button class="option-btn active" id="btn-nylon" data-correa="nylon_estandar">Nylon Táctico</button>
+          <button class="option-btn" id="btn-cuero" data-correa="cuero_premium">Cuero Premium</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="config-footer">
+      <div class="price-tag">$129.00 USD</div>
+      <button class="checkout-btn" style="width: 100%; font-size: 0.9rem;">PRE-ORDENAR</button>
+    </div>
+  </aside>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
