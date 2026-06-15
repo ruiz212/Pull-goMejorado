@@ -1,5 +1,5 @@
 import './style.css';
-import { initScene, animate } from './scene.js';
+import { initScene, animate, updateSceneScroll } from './scene.js';
 import { loadModel, updateModelFromState, updateScrollAnimation } from './modelLoader.js';
 import { setupUI } from './ui.js';
 import { subscribe, state } from './state.js';
@@ -13,7 +13,7 @@ function init() {
   // PASO 2: Cargar Modelo .glb
   loadModel(scene);
 
-  // PASO 3: Inicializar UI
+  // PASO 3: Inicializar UI y Efectos
   setupUI(state);
 
   // PASO 4: Suscribir el modelo a cambios de estado
@@ -37,6 +37,7 @@ function init() {
     
     const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
     updateScrollAnimation(progress);
+    updateSceneScroll(progress); // NUEVA LLAMADA PARA CÁMARA Y HOLOGRAMA
   });
 
   // PASO 5: Loop de renderizado

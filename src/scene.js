@@ -2,6 +2,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 let scene, camera, renderer, controls, envMap;
+let rainParticles, rainGeo;
+let energyParticles, energyGeo;
+let holoGrid, mouseLight;
+let mouseX = 0, mouseY = 0;
+let globalProgress = 0;
 
 /**
  * Genera un HDRI de estudio fotográfico procedural.
@@ -108,6 +113,47 @@ export function initScene(canvas) {
   ground.receiveShadow = true;
   scene.add(ground);
 
+  // ─── Lluvia 3D (Sistema de Partículas) ───
+  const rainCount = 1500;
+  rainGeo = new THREE.BufferGeometry();
+  const rainPositions = new Float32Array(rainCount * 3);
+  for(let i=0; i<rainCount*3; i+=3) {
+    rainPositions[i] = (Math.random() - 0.5) * 10;     // X: -5 a 5
+    rainPositions[i+1] = Math.random() * 12;           // Y: 0 a 12 (Cielo)
+    rainPositions[i+2] = (Math.random() - 0.5) * 10;   // Z: -5 a 5
+  }
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+  const rainMat = new THREE.PointsMaterial({
+    color: 0xaaaaaa,
+    size: 0.03,
+    transparent: true,
+    opacity: 0.5
+  });
+  rainParticles = new THREE.Points(rainGeo, rainMat);
+  rainParticles.visible = false; // Oculta por defecto
+  scene.add(rainParticles);
+
+  // ─── Túnel de Energía (Simulación de Carga) ───
+  const energyCount = 300;
+  energyGeo = new THREE.BufferGeometry();
+  const energyPos = new Float32Array(energyCount * 3);
+  for(let i=0; i<energyCount*3; i+=3) {
+    energyPos[i] = (Math.random() - 0.5) * 1.5;   // Base ancha
+    energyPos[i+1] = Math.random() * -1.0;        // Empieza abajo
+    energyPos[i+2] = (Math.random() - 0.5) * 1.5; 
+  }
+  energyGeo.setAttribute('position', new THREE.BufferAttribute(energyPos, 3));
+  const energyMat = new THREE.PointsMaterial({
+    color: 0x00d4ff,
+    size: 0.05,
+    transparent: true,
+    opacity: 0.8,
+    blending: THREE.AdditiveBlending
+  });
+  energyParticles = new THREE.Points(energyGeo, energyMat);
+  energyParticles.visible = false;
+  scene.add(energyParticles);
+
   // ─── Pedestal de exhibición sutil ───
   const pedestalGeo = new THREE.CylinderGeometry(1.4, 1.5, 0.04, 64);
   const pedestalMat = new THREE.MeshStandardMaterial({
@@ -120,6 +166,23 @@ export function initScene(canvas) {
   pedestal.position.y = 0.02;
   pedestal.receiveShadow = true;
   scene.add(pedestal);
+
+  // ─── Rejilla Holográfica (102cm mode) ───
+  holoGrid = new THREE.PolarGridHelper(1.8, 16, 8, 64, 0xd4af37, 0x555555);
+  holoGrid.position.y = 0.05;
+  holoGrid.material.transparent = true;
+  holoGrid.material.opacity = 0;
+  scene.add(holoGrid);
+
+  // ─── Luz Interactiva del Mouse ───
+  mouseLight = new THREE.PointLight(0xffdf00, 0, 5); // Dorado, arranca apagada
+  scene.add(mouseLight);
+  
+  window.addEventListener('mousemove', (event) => {
+    // Normalizar mouse de -1 a 1
+    mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+    mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+  });
 
   // ─── OrbitControls con inercia ───
   controls = new OrbitControls(camera, renderer.domElement);
@@ -145,10 +208,154 @@ function onResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
+// Variables para la cámara dinámica adaptables a móvil
+const isMobile = window.innerWidth <= 1000;
+const baseCameraPos = new THREE.Vector3(0, 1.2, isMobile ? 4.5 : 3.5); // Alejar más en móvil
+const zoomCameraPos = new THREE.Vector3(0, 1.5, 1.8);
+const baseTarget = new THREE.Vector3(0, isMobile ? -0.8 : 0.5, 0); // Bajar target empuja el bolso arriba en móvil
+const zoomTarget = new THREE.Vector3(0, 1.3, 0);
+
+let currentZoomFactor = 0;
+
+export function updateSceneScroll(progress) {
+  globalProgress = progress;
+
+  // 1. Mostrar cuadrícula holográfica solo al principio (modo tapete)
+  if (holoGrid) {
+    if (progress < 0.15) {
+      holoGrid.material.opacity = (0.15 - progress) * 6; // Fade out al cerrar
+    } else {
+      holoGrid.material.opacity = 0;
+    }
+  }
+
+  // 2. Zoom dramático al cierre en la sección 3 (progress ~0.5)
+  if (progress > 0.45 && progress < 0.65) {
+    const localProgress = (progress - 0.45) / 0.2; 
+    const ease = Math.sin(localProgress * Math.PI); 
+    currentZoomFactor = ease;
+  } else {
+    currentZoomFactor *= 0.9;
+  }
+}
+
+function updateHUD() {
+  const line = document.getElementById('hud-line-cierre');
+  const dot = document.getElementById('hud-dot-cierre');
+  const targetHTML = document.getElementById('title-mecanismo');
+  
+  if (!line || !dot || !targetHTML || !camera) return;
+
+  // Mostrar HUD solo en la sección del mecanismo de cierre
+  if (globalProgress > 0.45 && globalProgress < 0.65) {
+    // Proyectar punto 3D del bolso (ej: donde están las correas y=1.0)
+    const vec3 = new THREE.Vector3(0, 1.0, 0);
+    vec3.project(camera);
+    
+    // Convertir de espacio normalizado (-1 a 1) a pixeles de pantalla
+    const x1 = (vec3.x * 0.5 + 0.5) * window.innerWidth;
+    const y1 = (-(vec3.y * 0.5) + 0.5) * window.innerHeight;
+    
+    // Obtener posición del texto HTML
+    const rect = targetHTML.getBoundingClientRect();
+    const x2 = rect.left - 20;
+    const y2 = rect.top + rect.height / 2;
+
+    // Actualizar SVG
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    
+    dot.setAttribute('cx', x1);
+    dot.setAttribute('cy', y1);
+
+    line.setAttribute('opacity', '1');
+    dot.setAttribute('opacity', '1');
+  } else {
+    line.setAttribute('opacity', '0');
+    dot.setAttribute('opacity', '0');
+  }
+}
+
+function animateEnergyFlow() {
+  if (!energyParticles || !energyGeo) return;
+  // Activo en "Alta Capacidad" (sección 2)
+  if (globalProgress > 0.15 && globalProgress < 0.35) {
+    energyParticles.visible = true;
+    const pos = energyGeo.attributes.position.array;
+    for (let i = 1; i < pos.length; i += 3) {
+      pos[i] += 0.05; // Partículas suben por el bolso
+      // Efecto "embudo" hacia las correas
+      pos[i-1] *= 0.95; 
+      pos[i+1] *= 0.95;
+
+      if (pos[i] > 1.2) {
+        pos[i] = -0.5; // Reset abajo
+        pos[i-1] = (Math.random() - 0.5) * 1.5;
+        pos[i+1] = (Math.random() - 0.5) * 1.5;
+      }
+    }
+    energyGeo.attributes.position.needsUpdate = true;
+  } else {
+    energyParticles.visible = false;
+  }
+}
+
+import { animateWaterDrops, isWetMode, animateModelLevitation } from './modelLoader.js';
+
 export function animate() {
   requestAnimationFrame(animate);
-  if (controls) controls.update();
+  if (controls) {
+    if (!document.body.classList.contains('design-mode')) {
+      camera.position.lerpVectors(baseCameraPos, zoomCameraPos, currentZoomFactor);
+      controls.target.lerpVectors(baseTarget, zoomTarget, currentZoomFactor);
+    }
+    controls.update();
+  }
+  
+  if (mouseLight) {
+    mouseLight.position.x += (mouseX * 3 - mouseLight.position.x) * 0.1;
+    mouseLight.position.y += ((mouseY * 2 + 1) - mouseLight.position.y) * 0.1;
+    mouseLight.intensity = document.body.classList.contains('design-mode') ? 0 : 2.5;
+  }
+
+  animateModelLevitation();
+  animateWaterDrops();
+  animateEnergyFlow();
+  updateHUD();
+
+  // Animar la lluvia del cielo
+  if (rainParticles && rainGeo) {
+    if (isWetMode) {
+      rainParticles.visible = true;
+      const positions = rainGeo.attributes.position.array;
+      for (let i = 1; i < positions.length; i += 3) {
+        positions[i] -= 0.1; // Velocidad de caída reducida (más realista)
+        if (positions[i] < -1) {
+          positions[i] = 10; // Volver arriba
+        }
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+    } else {
+      rainParticles.visible = false;
+    }
+  }
+  
   if (renderer && scene && camera) renderer.render(scene, camera);
+}
+
+// NUEVO: Función para acomodar el modelo en dispositivos móviles
+export function setMobileDesignModeOffset(isActive) {
+  if (window.innerWidth <= 1000 && controls) {
+    if (isActive) {
+      // Sube visualmente el bolso bajando el objetivo de la cámara
+      controls.target.set(0, -1.2, 0); 
+    } else {
+      // Regresa al centro
+      controls.target.set(0, 0.5, 0); 
+    }
+  }
 }
 
 export function getEnvMap() {

@@ -1,91 +1,148 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pull & Go Bag — Storytelling</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pull & Go - La revolución del empaque instantáneo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  
-  <!-- BACKGROUND 3D -->
+
+  <!-- BACKGROUND CANVAS FOR 3D BAG -->
   <div class="canvas-container">
     <canvas id="webgl-canvas"></canvas>
-    <div id="model-status" class="loading-status">
+    <div class="loading-status" id="loading-spinner">
       <div class="spinner"></div>
     </div>
   </div>
 
+  <!-- HUD OVERLAY (Líneas de Seguimiento Aeroespacial) -->
+  <svg id="hud-overlay" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5;">
+    <line id="hud-line-cierre" stroke="#00d4ff" stroke-width="2" stroke-dasharray="4,4" x1="0" y1="0" x2="0" y2="0" opacity="0" />
+    <circle id="hud-dot-cierre" cx="0" cy="0" r="4" fill="#00d4ff" opacity="0" />
+  </svg>
+
+  <!-- ADMIN BUTTON (Discreet) -->
+  <a href="/admin.html" class="admin-btn" title="Ir al Panel de Administración">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+  </a>
+
   <!-- NARRATIVE CONTENT -->
   <main class="scroll-container" id="scroll-story">
     
-    <!-- Sección 1: Hero -->
-    <section class="story-section hero-section" id="section-hero">
-      <div class="content-block center-text">
-        <h1 class="hero-title">PULL & GO</h1>
-        <p class="hero-subtitle">El diseño que desafía la geometría.</p>
+    <!-- PANTALLA 1: HÉROE -->
+    <section class="story-section hero-section" id="section-1">
+      <div class="content-block">
+        <h1 class="hero-title">Pull & Go</h1>
+        <p class="hero-subtitle">Un bolso tipo Tote expandible de cierre rápido que se despliega por completo en una superficie plana y se compacta en segundos mediante tensión manual.</p>
         <div class="scroll-indicator">
-          <span>Descubre la magia</span>
-          <div class="arrow-down">↓</div>
+          <span>Descubre la innovación</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
         </div>
       </div>
     </section>
 
-    <!-- Sección 2: La Transformación -->
-    <section class="story-section left-align" id="section-transform">
+    <!-- PANTALLA 2: CARACTERÍSTICAS (Empaque y Capacidad) -->
+    <section class="story-section left-align" id="section-2">
       <div class="content-block">
-        <h2 class="section-title">De Tapete a Bolso.</h2>
-        <p class="section-text">
-          No es un bolso tradicional. Comienza como un círculo perfecto que puedes usar como tapete protector. Al tirar de las correas, el sistema de <strong>14 pasadores asimétricos</strong> colapsa la tela creando una estructura rígida y hermosa al instante.
-        </p>
+        <h2 class="section-title">Empaque Inmediato</h2>
+        <p class="section-text" style="margin-bottom: 1.5rem;">Alejándonos de los cierres tradicionales que ralentizan el empacado, el Pull&Go <strong>se despliega por completo en un tapete circular exacto de 102 cm</strong>. Su apertura plana permite la introducción rápida y desestructurada de pertenencias, optimizando al máximo la superficie de organización.</p>
+        <h2 class="section-title" style="font-size: 1.8rem; margin-top: 2rem;">Alta Capacidad</h2>
+        <p class="section-text">Diseñado para el transporte ágil y masivo de objetos voluminosos. Ideal para transportar un alto volumen de artículos, desde ropa de gimnasio, toallas y calzado, hasta picnics, días de playa o compras de abastecimiento.</p>
       </div>
     </section>
 
-    <!-- Sección 3: Materiales -->
-    <section class="story-section right-align" id="section-materials">
+    <!-- PANTALLA 3: CARACTERÍSTICAS (Material y Cierre) -->
+    <section class="story-section right-align" id="section-3">
       <div class="content-block">
-        <h2 class="section-title">Ingeniería en Texturas.</h2>
-        <p class="section-text">
-          Tela de nylon militar de alta resistencia con entramado procedural que soporta las tensiones reales. Correas de cuero premium o nylon táctico diseñadas para durar toda la vida.
-        </p>
+        <h2 class="section-title">Protección Total</h2>
+        <p class="section-text" style="margin-bottom: 1.5rem;">Confeccionado en <strong>lona sintética con recubrimiento 100% impermeable</strong>. Protege el interior contra lluvias eventuales y derrames de líquidos, además de evitar la acumulación de humedad por prendas de gimnasio gracias a su secado rápido.</p>
+        <h2 class="section-title" id="title-mecanismo" style="font-size: 1.8rem; margin-top: 2rem;">Mecanismo de Cierre</h2>
+        <p class="section-text">Innovador sistema de ajuste homólogo mediante un <strong>canal perimetral y correa de sujeción</strong>, con alta tolerancia a la fricción mecánica y a la tensión. Estética vanguardista, unisex y ligera en color negro clásico.</p>
       </div>
     </section>
 
-    <!-- Sección Final: Call to Action -->
-    <section class="story-section hero-section" id="section-cta">
-      <div class="content-block center-text">
-        <h2 class="section-title">Llegó tu momento.</h2>
-        <p class="section-text" style="margin-bottom: 3rem;">Configura tu estilo en nuestro estudio interactivo 3D. Rota, explora texturas y experimenta el mecanismo con tus propias manos.</p>
-        <button id="btn-enter-design" class="checkout-btn">DISEÑA TU BOLSO</button>
+    <!-- PANTALLA 4: ESPECIFICACIONES TÉCNICAS -->
+    <section class="story-section left-align" id="section-4">
+      <div class="content-block specs-block">
+        <h2 class="section-title">Ficha Técnica</h2>
+        <ul class="specs-list">
+          <li><strong>Modo Desplegado:</strong> Diámetro circular exacto de 102 cm en plano, optimizado para organización.</li>
+          <li><strong>Modo Compactado:</strong> Ajustable según la carga, promedio de 45 cm de ancho × 40 cm de alto al hombro.</li>
+          <li><strong>Materialidad:</strong> Lona sintética 100% impermeable.</li>
+          <li><strong>Diseño:</strong> Estética minimalista, reversible con opciones de estampados de camuflaje y tonos oscuros.</li>
+        </ul>
       </div>
     </section>
+
+    <!-- PANTALLA 5: ENVÍOS, ENTREGAS Y FAQ -->
+    <section class="story-section center-align glass-cards-section" id="section-5">
+      <div class="glass-cards-container">
+        
+        <div class="glass-card">
+          <h3>📦 Envíos y Entregas</h3>
+          <ul class="faq-list">
+            <li><strong>Pick-up Gratuito:</strong> Retiro directo en Casa Matriz.</li>
+            <li><strong>Puntos de Encuentro:</strong> Entregas programadas en UNI, Metrocentro, Galerías o Plaza España.</li>
+            <li><strong>Delivery:</strong> Repartidores directo a tu casa o centro de trabajo.</li>
+            <li><strong>Empaque Sostenible:</strong> Entregado en bolsa de papel Kraft ecológica sellada.</li>
+          </ul>
+        </div>
+
+        <div class="glass-card">
+          <h3>🛡️ Políticas y Cuidado</h3>
+          <ul class="faq-list">
+            <li><strong>Garantía Visual:</strong> Puedes inspeccionar costuras, correa e impermeabilidad al momento de la entrega.</li>
+            <li><strong>Cambios (48 hrs):</strong> Plazo para reportar fallas ocultas de costura (sin señales de uso).</li>
+            <li><strong>Mantenimiento:</strong> Lavado fácil a mano con paño húmedo y jabón neutro. Secar a la sombra. No usar lavadora, cloro ni secadoras.</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PANEL DE CONFIGURACIÓN -->
+    <section class="story-section configurator-section" id="section-6">
+      <div class="content-block center-text" style="margin: 0 auto; text-align: center;">
+        <h2 class="section-title">Hazlo Tuyo.</h2>
+        <p class="section-text" style="margin-bottom: 2rem;">
+          Combina la ingeniería con tu estilo personal y aprovecha nuestro precio de lanzamiento.
+        </p>
+        
+        <button id="btn-enter-design" class="checkout-btn">ENTRAR AL ESTUDIO DE DISEÑO</button>
+      </div>
+    </section>
+
   </main>
 
-  <!-- PANEL MODO DISEÑO INTERACTIVO -->
+  <!-- PANEL DE DISEÑO INTERACTIVO (Oculto por defecto) -->
   <aside id="design-panel">
     <div class="design-header">
       <h2>Estudio de Diseño</h2>
-      <button id="btn-exit-design" class="close-btn">✕ Cerrar</button>
+      <button id="btn-exit-design" class="close-btn">Cerrar ✕</button>
     </div>
 
     <div class="config-panels-vertical">
       
+      <!-- Panel 1: Forma -->
       <div class="config-panel">
-        <h3>Mecánica Interactiva</h3>
-        <p style="font-size: 0.8rem; color: #a1a1a6; margin-bottom: 1rem;">Usa el ratón para rotar el modelo libremente.</p>
+        <h3>1. Transformación</h3>
         <div class="slider-container">
-          <span class="label">Tapete</span>
+          <span class="label">Plano</span>
           <input type="range" id="geometria-slider" min="0" max="1" step="0.01" value="1">
           <span class="label">Bolso</span>
         </div>
       </div>
 
+      <!-- Panel 2: Material Exterior -->
       <div class="config-panel">
-        <h3>Diseño Exterior</h3>
+        <h3>2. Acabado Exterior</h3>
         <div class="tabs">
           <button class="tab-btn active" data-target="tab-pattern">Estampados Limitados</button>
           <button class="tab-btn" data-target="tab-solid">Colores Sólidos</button>
@@ -110,70 +167,78 @@
 
         <div id="tab-solid" class="tab-content">
           <div class="color-picker-container">
-            <input type="color" id="custom-color-picker" value="#1a1e2e">
+            <input type="color" id="custom-color-picker" value="#2a2a2c">
             <div class="color-picker-ui">
-              <div class="color-preview" id="color-preview" style="background-color: #1a1e2e;"></div>
-              <span>Color Personalizado Libre</span>
+              <div class="color-preview" id="color-preview" style="background-color: #2a2a2c;"></div>
+              <span style="font-size: 0.85rem; font-weight: 500;">Toca para elegir tu color</span>
             </div>
           </div>
-          
-          <div class="swatches">
-            <button class="swatch-btn active" data-color="#1a1e2e" style="background-color: #1a1e2e;"></button>
-            <button class="swatch-btn" data-color="#5a1818" style="background-color: #5a1818;"></button>
-            <button class="swatch-btn" data-color="#1a3b5c" style="background-color: #1a3b5c;"></button>
-            <button class="swatch-btn" data-color="#3c4a2a" style="background-color: #3c4a2a;"></button>
-            <button class="swatch-btn" data-color="#c5a059" style="background-color: #c5a059;"></button>
+          <div class="swatches" id="color-swatches">
+            <button class="swatch-btn active" data-color="#111111" style="background-color: #111111;"></button>
+            <button class="swatch-btn" data-color="#3c4a3e" style="background-color: #3c4a3e;"></button>
+            <button class="swatch-btn" data-color="#6b5b4b" style="background-color: #6b5b4b;"></button>
+            <button class="swatch-btn" data-color="#2c3545" style="background-color: #2c3545;"></button>
+            <button class="swatch-btn" data-color="#8b2e2e" style="background-color: #8b2e2e;"></button>
           </div>
         </div>
       </div>
 
+      <!-- Panel 3: Correas -->
       <div class="config-panel">
-        <h3>Material de Correas</h3>
+        <h3>3. Tipo de Correa</h3>
         <div class="btn-group-vertical">
-          <button class="option-btn active" id="btn-nylon" data-correa="nylon_estandar">Nylon Táctico</button>
-          <button class="option-btn" id="btn-cuero" data-correa="cuero_premium">Cuero Premium</button>
+          <button id="btn-nylon" class="option-btn active" data-correa="nylon_estandar">Nylon Táctico (Incluido)</button>
+          <button id="btn-cuero" class="option-btn" data-correa="cuero_premium">Cuero Premium (+C$ 150.00)</button>
         </div>
       </div>
 
     </div>
 
     <div class="config-footer">
-      <div class="price-tag">$129.00 USD</div>
-      <button class="checkout-btn" id="btn-open-checkout" style="width: 100%; font-size: 0.9rem;">PRE-ORDENAR</button>
+      <div class="price-container" style="text-align: center; margin-bottom: 1rem;">
+        <div style="text-decoration: line-through; color: var(--text-secondary); font-size: 1.1rem;">C$ 940.00</div>
+        <div class="price-tag" style="margin-bottom: 0;">C$ 799.00</div>
+        <div style="font-size: 0.8rem; color: var(--accent); margin-top: 0.5rem; font-weight: 600;">
+          🎉 Oferta Especial de Apertura:<br>
+          <span style="color: var(--text-secondary); font-weight: 400;">Accesorio de regalo incluido + 5% extra a los 5 primeros compradores.</span>
+        </div>
+      </div>
+      <button class="checkout-btn" id="btn-open-checkout" style="width: 100%; font-size: 0.9rem;">PREORDENA CON DESCUENTO</button>
     </div>
   </aside>
 
-  <!-- MODAL DE PRE-ORDEN (RESERVA) -->
+  <!-- MODAL DE PRE-ORDEN -->
   <div id="checkout-modal" class="modal-overlay hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h2>Completa tu Reserva</h2>
-        <button id="btn-close-modal" class="close-btn">✕</button>
+        <h2>Confirma tu Reserva</h2>
+        <button id="btn-close-modal" class="close-btn" style="background: transparent; color: var(--text-secondary); font-size: 1.2rem;">✕</button>
       </div>
-      <div class="modal-body">
-        <p>Estás a un paso de reservar tu Pull & Go configurado a medida.</p>
-        <form id="reservation-form">
-          <div class="form-group">
-            <label for="res-nombre">Nombre Completo</label>
-            <input type="text" id="res-nombre" required placeholder="Ej. Zair Ruiz">
-          </div>
-          <div class="form-group">
-            <label for="res-correo">Correo Electrónico</label>
-            <input type="email" id="res-correo" required placeholder="correo@ejemplo.com">
-          </div>
-          <div class="form-group">
-            <label for="res-telefono">Teléfono</label>
-            <input type="tel" id="res-telefono" required placeholder="+52 000 000 0000">
-          </div>
-          
-          <button type="submit" class="submit-res-btn">CONFIRMAR RESERVA</button>
-        </form>
-        <div id="res-success-msg" class="hidden success-msg">
-          ✅ ¡Reserva confirmada con éxito! Nos pondremos en contacto pronto.
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Déjanos tus datos para asegurar tu <strong>Pull&Go con precio de lanzamiento (C$ 799.00)</strong> y el regalo promocional.</p>
+      
+      <form id="reservation-form">
+        <div class="form-group">
+          <label>Nombre Completo</label>
+          <input type="text" id="res-nombre" required placeholder="Ej: Juan Pérez">
         </div>
-        <div id="res-error-msg" class="hidden error-msg">
-          ❌ Hubo un error al procesar tu reserva. Intenta nuevamente.
+        <div class="form-group">
+          <label>Correo Electrónico</label>
+          <input type="email" id="res-correo" required placeholder="tu@correo.com">
         </div>
+        <div class="form-group">
+          <label>Teléfono o WhatsApp</label>
+          <input type="tel" id="res-telefono" required placeholder="+505 8888 8888">
+        </div>
+        
+        <button type="submit" id="btn-submit-reservation" class="submit-res-btn">CONFIRMAR RESERVA</button>
+      </form>
+
+      <!-- Mensajes de estado -->
+      <div id="msg-success" class="success-msg hidden">
+        <strong>¡Reserva Exitosa!</strong><br>Hemos guardado la configuración de tu bolso. Te contactaremos pronto.
+      </div>
+      <div id="msg-error" class="error-msg hidden">
+        ❌ Hubo un error al procesar tu reserva. Intenta nuevamente.
       </div>
     </div>
   </div>

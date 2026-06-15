@@ -1,5 +1,6 @@
 import { updateState, state } from './state.js';
 import { saveReservation } from './api.js';
+import { setMobileDesignModeOffset } from './scene.js';
 
 export function setupUI(initialState) {
   // --- MODO DISEÑO INTERACTIVO ---
@@ -9,6 +10,7 @@ export function setupUI(initialState) {
   if (btnEnter) {
     btnEnter.addEventListener('click', () => {
       document.body.classList.add('design-mode');
+      setMobileDesignModeOffset(true);
       const geoSlider = document.getElementById('geometria-slider');
       if (geoSlider) {
         updateState({ estadoGeometria: parseFloat(geoSlider.value) });
@@ -19,6 +21,7 @@ export function setupUI(initialState) {
   if (btnExit) {
     btnExit.addEventListener('click', () => {
       document.body.classList.remove('design-mode');
+      setMobileDesignModeOffset(false);
     });
   }
 

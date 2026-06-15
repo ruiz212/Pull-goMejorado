@@ -8,6 +8,7 @@ let loadedModel = null;
 let bodyMeshes = [];
 let strapMeshes = [];
 let allMeshes = [];
+let basePositionY = 0;
 
 const gltfLoader = new GLTFLoader();
 const textureLoader = new THREE.TextureLoader();
@@ -61,6 +62,44 @@ function createSeamNormalTexture() {
   return tex;
 }
 
+// NUEVO: Textura procedural para simular gotas de agua (Normal Map de clearcoat)
+function createWaterNormalTexture() {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  
+  // Fondo plano (128, 128, 255) normal map neutral
+  ctx.fillStyle = 'rgb(128, 128, 255)';
+  ctx.fillRect(0, 0, size, size);
+  
+  // Dibujar "gotas" o "estrías" de agua mucho más marcadas
+  for (let i = 0; i < 300; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const w = 2 + Math.random() * 4;
+    const h = 30 + Math.random() * 100; // Estrías largas hacia abajo
+    
+    // Crear un gradiente lineal horizontal para simular la curvatura 3D de la gota (X normal)
+    const grad = ctx.createLinearGradient(x - w, y, x + w, y);
+    grad.addColorStop(0, 'rgb(255, 128, 255)'); // Borde iluminado
+    grad.addColorStop(1, 'rgb(0, 128, 255)');   // Borde ensombrecido
+    
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(x, y + h/2, w, h/2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 4);
+  return tex;
+}
+
+let waterMap = null;
+export let isWetMode = false;
+
 const materials = {
   patterns: {},
   solid: null,
@@ -80,6 +119,7 @@ function initMaterials() {
   const envMap = getEnvMap();
   bumpMap = createNylonBumpTexture();
   normalMap = createSeamNormalTexture();
+  waterMap = createWaterNormalTexture();
 
   // Solid Color Material
   const solidNormal = normalMap.clone();
@@ -87,7 +127,8 @@ function initMaterials() {
   materials.solid = new THREE.MeshPhysicalMaterial({
     color: 0x1a1e2e, roughness: 0.55, metalness: 0.0, side: THREE.DoubleSide,
     clearcoat: 0.04, clearcoatRoughness: 0.85, normalMap: solidNormal,
-    normalScale: new THREE.Vector2(0.5, 0.5), envMap, envMapIntensity: 1.1
+    normalScale: new THREE.Vector2(0.5, 0.5), envMap, envMapIntensity: 1.1,
+    clearcoatNormalMap: waterMap, clearcoatNormalScale: new THREE.Vector2(0,0)
   });
 
   // Strap Materials
@@ -124,7 +165,12 @@ export function loadModel(scene) {
       console.log(`[DEBUG] Texture loaded: ${item.id}`);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       tex.colorSpace = THREE.SRGBColorSpace;
-      materials.patterns[item.id] = createPatternMaterial(envMap, tex);
+      
+      const mat = createPatternMaterial(envMap, tex);
+      // Añadir soporte para lluvia a los estampados
+      mat.clearcoatNormalMap = waterMap;
+      mat.clearcoatNormalScale = new THREE.Vector2(0,0);
+      materials.patterns[item.id] = mat;
       
       // If this texture is currently selected, trigger a state update
       import('./state.js').then(module => {
@@ -165,7 +211,8 @@ function loadGLB(scene, statusEl) {
     const size = box.getSize(new THREE.Vector3());
     const scale = 2.2 / Math.max(size.x, size.y, size.z);
     loadedModel.scale.setScalar(scale);
-    loadedModel.position.set(-center.x * scale, -box.min.y * scale + 0.04, -center.z * scale);
+    basePositionY = -box.min.y * scale + 0.04;
+    loadedModel.position.set(-center.x * scale, basePositionY, -center.z * scale);
     scene.add(loadedModel);
     console.log('[DEBUG] GLB added to scene.');
     
@@ -214,8 +261,7 @@ export function updateScrollAnimation(progress) {
   loadedModel.rotation.y = progress * Math.PI * 2;
 
   // El bolso comienza como Tapete (0) y se cierra a Bolso (1) progresivamente
-  // En la primera mitad del scroll (0 a 0.5) se va cerrando.
-  const morphProgress = Math.min(1.0, progress * 2.0);
+  const morphProgress = Math.min(1.0, progress * 2.5);
   
   allMeshes.forEach(m => {
     if (m.morphTargetInfluences?.length > 0) {
@@ -223,9 +269,77 @@ export function updateScrollAnimation(progress) {
     }
   });
 
-  // Update slider UI to reflect the scroll progression so they stay in sync
+  // Efecto "Wet Look" en la sección de Protección Total (aprox scroll progress entre 0.4 y 0.6)
+  if (progress > 0.3 && progress < 0.65) {
+    isWetMode = true;
+    
+    // Aplicar lluvia al material sólido
+    materials.solid.clearcoat = 1.0;
+    materials.solid.clearcoatRoughness = 0.1;
+    materials.solid.roughness = 0.2;
+    materials.solid.clearcoatNormalScale.set(5.0, 5.0);
+
+    // Aplicar lluvia a TODOS los materiales estampados (Camuflaje, etc)
+    Object.values(materials.patterns).forEach(mat => {
+      mat.clearcoat = 1.0;
+      mat.clearcoatRoughness = 0.1;
+      mat.roughness = 0.2;
+      if(mat.clearcoatNormalScale) mat.clearcoatNormalScale.set(5.0, 5.0);
+    });
+
+  } else {
+    isWetMode = false;
+    
+    materials.solid.clearcoat = 0.04;
+    materials.solid.clearcoatRoughness = 0.85;
+    materials.solid.roughness = 0.55;
+    materials.solid.clearcoatNormalScale.set(0, 0);
+
+    Object.values(materials.patterns).forEach(mat => {
+      mat.clearcoat = 0.06;
+      mat.clearcoatRoughness = 0.8;
+      mat.roughness = 0.5;
+      if(mat.clearcoatNormalScale) mat.clearcoatNormalScale.set(0, 0);
+    });
+  }
+
+  // Efecto "Rayos-X" (Esqueleto Táctico) en la sección de Ficha Técnica (aprox 0.65 a 0.85)
+  const isXray = (progress > 0.65 && progress < 0.85);
+  const emissiveColor = isXray ? 0x00d4ff : 0x000000;
+  
+  materials.solid.wireframe = isXray;
+  materials.solid.emissive.setHex(emissiveColor);
+
+  Object.values(materials.patterns).forEach(mat => {
+    mat.wireframe = isXray;
+    mat.emissive.setHex(emissiveColor);
+  });
+
+  materials.strapNylon.wireframe = isXray;
+  materials.strapNylon.emissive.setHex(emissiveColor);
+  materials.strapLeather.wireframe = isXray;
+  materials.strapLeather.emissive.setHex(emissiveColor);
+
+  // Update slider UI
   const slider = document.getElementById('geometria-slider');
   if (slider) {
     slider.value = morphProgress;
+  }
+}
+
+// Función para animar el agua (llamada desde scene.js render loop)
+export function animateWaterDrops() {
+  if (isWetMode && waterMap) {
+    waterMap.offset.y += 0.015; // Dirección invertida (para que bajen visualmente) y más rápidas
+    waterMap.offset.x -= 0.001; // Ligero viento cruzado
+  }
+}
+
+// NUEVO: Función de levitación magnética para el héroe
+export function animateModelLevitation() {
+  if (loadedModel && !document.body.classList.contains('design-mode')) {
+    const time = performance.now() * 0.0015;
+    // Levitación suave en el eje Y
+    loadedModel.position.y = basePositionY + Math.sin(time) * 0.06;
   }
 }

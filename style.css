@@ -10,7 +10,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Montserrat', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -96,33 +96,42 @@ html, body {
 .story-section.hero-section {
   justify-content: center;
   align-items: flex-start;
-  padding-top: 15vh;
+  padding-top: 10vh; /* Sube el texto para que no tape el bolso */
 }
 .hero-section .content-block {
-  background: transparent;
+  background: radial-gradient(circle, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 70%);
   backdrop-filter: none;
   border: none;
   box-shadow: none;
   text-align: center;
   max-width: 800px;
+  padding: 2rem;
 }
 
 .hero-title {
-  font-family: 'Outfit', sans-serif;
-  font-size: 6rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  background: linear-gradient(135deg, #fff 0%, #a1a1a6 100%);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 9rem;
+  letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 50%, #d4af37 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  margin-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  text-shadow: 0 10px 40px rgba(212, 175, 55, 0.2);
+  line-height: 0.9;
+  text-transform: uppercase;
 }
 
 .hero-subtitle {
-  font-size: 1.5rem;
-  color: var(--text-secondary);
+  font-size: 1.3rem;
+  color: #e0e0e0;
   font-weight: 300;
+  line-height: 1.6;
+  max-width: 600px;
+  margin: 0 auto;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
 }
+
+
 
 .scroll-indicator {
   margin-top: 5rem;
@@ -142,19 +151,21 @@ html, body {
 .right-align { justify-content: flex-end; }
 
 .section-title {
-  font-family: 'Outfit', sans-serif;
-  font-size: 2.5rem;
-  font-weight: 700;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 2.8rem;
+  font-weight: 800;
   margin-bottom: 1.5rem;
   line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .section-text {
-  font-size: 1.1rem;
-  line-height: 1.6;
+  font-size: 1.15rem;
+  line-height: 1.7;
   color: var(--text-secondary);
+  font-weight: 400;
 }
-.section-text strong { color: var(--text-primary); }
+.section-text strong { color: var(--accent); font-weight: 700; }
 
 /* ====== MODO DISEÑO INTERACTIVO ====== */
 body.design-mode {
@@ -276,9 +287,129 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 .option-btn.active { background: rgba(212,175,55,0.1); border-color: var(--accent); color: var(--text-primary); }
 
 .config-footer { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); }
-.price-tag { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 700; color: var(--accent); text-align: center; margin-bottom: 1rem; }
-.checkout-btn { background: var(--text-primary); color: #000; border: none; padding: 1rem 2rem; font-size: 0.9rem; font-weight: 700; border-radius: 8px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; transition: transform 0.2s, background 0.2s; }
-.checkout-btn:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+.price-tag { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; font-weight: 400; color: var(--accent); text-align: center; margin-bottom: 1rem; line-height: 1; letter-spacing: 0.05em; }
+.checkout-btn { 
+  background: linear-gradient(135deg, #d4af37 0%, #ffdf00 100%); 
+  color: #000; 
+  border: none; 
+  padding: 1.2rem 2rem; 
+  font-size: 1.1rem; 
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800; 
+  border-radius: 8px; 
+  cursor: pointer; 
+  text-transform: uppercase; 
+  letter-spacing: 0.05em; 
+  transition: transform 0.2s, box-shadow 0.2s; 
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+  animation: pulse-glow 2s infinite;
+}
+.checkout-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(212, 175, 55, 0.6); animation: none; }
+
+@keyframes pulse-glow {
+  0% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+  50% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.8); }
+  100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+}
+
+/* ====== ADMIN BUTTON ====== */
+.admin-btn {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 100;
+  color: rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
+}
+.admin-btn:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.8);
+  transform: scale(1.1);
+}
+
+/* ====== NUEVAS SECCIONES DE TEXTO (ESPECIFICACIONES, FAQ) ====== */
+.center-align { justify-content: center; align-items: center; }
+
+.specs-block {
+  background: rgba(10, 10, 12, 0.6);
+  max-width: 600px;
+}
+.specs-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.specs-list li {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding-bottom: 0.8rem;
+}
+.specs-list li strong {
+  color: var(--accent);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.glass-cards-section {
+  padding: 10vh 5%;
+}
+.glass-cards-container {
+  display: flex;
+  gap: 2rem;
+  max-width: 1200px;
+  width: 100%;
+}
+.glass-card {
+  flex: 1;
+  background: rgba(15, 15, 18, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 2.5rem;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+  transition: transform 0.3s ease;
+}
+.glass-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(212,175,55,0.3);
+}
+.glass-card h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.5rem;
+  color: white;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-bottom: 1rem;
+}
+.faq-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+.faq-list li {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.faq-list li strong {
+  color: var(--text-primary);
+}
 
 /* RESPONSIVE */
 @media (max-width: 1000px) {
@@ -291,11 +422,60 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
     bottom: 0;
     right: 0;
     width: 100%;
-    height: 60vh;
+    height: 55vh;
+    padding: 1.2rem;
     border-left: none;
     border-top: 1px solid rgba(255,255,255,0.05);
     border-radius: 20px 20px 0 0;
     animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .story-section {
+    align-items: flex-end; /* Text at the bottom on mobile */
+  }
+  .content-block {
+    width: 100%;
+    padding: 2rem;
+    margin-top: 40vh; /* Deja espacio para ver el bolso 3D arriba */
+    background: linear-gradient(to top, rgba(10,10,12,1) 75%, rgba(10,10,12,0.8) 90%, transparent);
+    border-radius: 2rem 2rem 0 0;
+    backdrop-filter: blur(5px);
+  }
+  .hero-section .content-block {
+    margin-top: 55vh;
+    background: linear-gradient(to top, rgba(10,10,12,1) 50%, rgba(10,10,12,0.5) 80%, transparent);
+  }
+  .hero-title {
+    font-size: 3.5rem;
+  }
+  .hero-subtitle {
+    font-size: 1.1rem;
+  }
+  .config-layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  #model-status {
+    top: 1rem;
+    left: 1rem;
+    font-size: 0.8rem;
+  }
+  .config-panels-vertical {
+    gap: 0.8rem;
+  }
+  .config-panel {
+    padding: 1rem;
+  }
+  .design-header {
+    margin-bottom: 1rem;
+  }
+  .design-header h2 {
+    font-size: 1.2rem;
+  }
+  .checkout-btn {
+    padding: 0.8rem 1rem;
+  }
+  .glass-cards-container {
+    flex-direction: column;
   }
   @keyframes slideInUp {
     from { transform: translateY(100%); }
@@ -304,6 +484,10 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 }
 
 /* ====== MODAL DE PRE-ORDEN ====== */
+@keyframes popIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
 .modal-overlay {
   position: fixed;
   top: 0;
