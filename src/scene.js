@@ -245,9 +245,10 @@ function onResize() {
 
 // Variables para la cámara dinámica adaptables a móvil
 const isMobile = window.innerWidth <= 1000;
-const baseCameraPos = new THREE.Vector3(0, 1.2, isMobile ? 4.5 : 3.5); // Alejar más en móvil
+// Ajustamos la cámara un poco más alta y centrada en móvil para evitar que se corte el modelo
+const baseCameraPos = new THREE.Vector3(0, isMobile ? 1.8 : 1.2, isMobile ? 5.0 : 3.5); 
 const zoomCameraPos = new THREE.Vector3(0, 1.5, 1.8);
-const baseTarget = new THREE.Vector3(0, isMobile ? -0.8 : 0.5, 0); // Bajar target empuja el bolso arriba en móvil
+const baseTarget = new THREE.Vector3(0, isMobile ? 0.2 : 0.5, 0); // Un valor más cercano a 0.5 para que quede visible
 const zoomTarget = new THREE.Vector3(0, 1.3, 0);
 
 let currentZoomFactor = 0;
