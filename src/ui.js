@@ -17,6 +17,15 @@ export function setupUI(initialState) {
       }
     });
   }
+
+  const stickyCta = document.getElementById('sticky-cta');
+  if (stickyCta) {
+    stickyCta.addEventListener('click', () => {
+      // Hacer clic en el sticky actúa igual que el botón principal
+      if (btnEnter) btnEnter.click();
+      stickyCta.classList.remove('visible'); // ocultar al entrar al diseño
+    });
+  }
   
   if (btnExit) {
     btnExit.addEventListener('click', () => {
@@ -55,6 +64,7 @@ export function setupUI(initialState) {
       const nombre = document.getElementById('res-nombre').value;
       const correo = document.getElementById('res-correo').value;
       const telefono = document.getElementById('res-telefono').value;
+      const cantidad = parseInt(document.getElementById('res-cantidad').value, 10);
 
       // Desactivar botón mientras carga
       const submitBtn = reservationForm.querySelector('button[type="submit"]');
@@ -66,6 +76,7 @@ export function setupUI(initialState) {
         nombre,
         correo,
         telefono,
+        cantidad,
         configuracion: state // Enviamos el estado actual del bolso
       });
 
@@ -81,6 +92,7 @@ export function setupUI(initialState) {
           checkoutModal.classList.add('hidden');
         }, 3000);
       } else {
+        errorMsg.innerText = '❌ ' + (result.message || 'Hubo un error al procesar tu reserva.');
         errorMsg.classList.remove('hidden');
         successMsg.classList.add('hidden');
       }

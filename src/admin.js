@@ -49,7 +49,7 @@ async function loadReservations(token) {
       checkAuth();
       return;
     }
-    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No hay reservas todavía.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No hay reservas todavía.</td></tr>`;
     return;
   }
 
@@ -77,6 +77,7 @@ async function loadReservations(token) {
         <a href="mailto:${res.correo}" style="color:var(--text-secondary);">${res.correo}</a><br>
         <span style="font-size:0.85em;color:var(--accent);">${res.telefono}</span>
       </td>
+      <td><strong>${res.cantidad || 1}</strong></td>
       <td><span class="badge">${exterior}</span></td>
       <td>${designColor}</td>
       <td>${correa}</td>

@@ -2,14 +2,15 @@
 
 :root {
   --font-main: 'Inter', sans-serif;
-  --color-accent: #556b2f;
-  --color-accent-hover: #6b8e23;
-  --color-accent-glow: rgba(85, 107, 47, 0.35);
+  --bg-main: #09090b; /* Deep Dark Zinc */
+  --color-accent: #00d4ff; /* Neon Cyan (Coincide con el HUD) */
+  --color-accent-hover: #00b8e6;
+  --color-accent-glow: rgba(0, 212, 255, 0.4);
   --color-text: #ffffff;
-  --color-text-muted: rgba(255, 255, 255, 0.65);
-  --glass-bg: rgba(12, 12, 12, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-hover: rgba(255, 255, 255, 0.15);
+  --color-text-muted: #a1a1aa;
+  --glass-bg: rgba(9, 9, 11, 0.65);
+  --glass-border: rgba(0, 212, 255, 0.15); /* Bordes ligeramente tintados */
+  --glass-border-hover: rgba(0, 212, 255, 0.35);
 }
 
 * {
@@ -23,7 +24,7 @@ body, html {
   height: 100%;
   overflow: hidden;
   font-family: var(--font-main);
-  background-color: #0a0a0a;
+  background-color: var(--bg-main);
   color: var(--color-text);
 }
 
@@ -63,9 +64,9 @@ body, html {
 }
 
 .model-status.status-ok {
-  background: rgba(85, 107, 47, 0.3);
-  border-color: rgba(85, 107, 47, 0.4);
-  color: #a4c639;
+  background: rgba(0, 212, 255, 0.15);
+  border-color: rgba(0, 212, 255, 0.3);
+  color: #00d4ff;
 }
 
 .model-status.status-waiting {
@@ -234,10 +235,11 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .toggle-btn.active {
-  background: rgba(85, 107, 47, 0.25);
+  background: rgba(0, 212, 255, 0.2);
   border-color: var(--color-accent);
   color: #ffffff;
   font-weight: 500;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
 }
 
 /* Color swatches */
@@ -259,13 +261,13 @@ input[type="range"]::-moz-range-thumb {
 
 /* ─── CTA Button ─── */
 .cta-button {
-  background: linear-gradient(135deg, var(--color-accent), #4a5d28);
-  color: white;
+  background: var(--color-accent);
+  color: #000000;
   border: none;
   padding: 0.9rem;
   border-radius: 10px;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   margin-top: 0.5rem;
   transition: all 0.3s ease;

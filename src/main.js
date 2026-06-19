@@ -24,20 +24,39 @@ function init() {
   // Estado inicial
   updateModelFromState(state);
 
-  // Lógica de SCROLL Storytelling
-  window.addEventListener('scroll', () => {
-    if (document.body.classList.contains('design-mode')) return;
+  // Lógica de SCROLL Storytelling (Optimizado con Ticking)
+  let isScrolling = false;
 
-    const scrollY = window.scrollY;
-    // maxScroll = total height minus viewport height
-    const maxScroll = document.body.scrollHeight - window.innerHeight;
-    
-    // Safety check to avoid division by zero
-    if (maxScroll <= 0) return;
-    
-    const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
-    updateScrollAnimation(progress);
-    updateSceneScroll(progress); // NUEVA LLAMADA PARA CÁMARA Y HOLOGRAMA
+  window.addEventListener('scroll', () => {
+    if (!isScrolling) {
+      window.requestAnimationFrame(() => {
+        if (document.body.classList.contains('design-mode')) {
+          isScrolling = false;
+          return;
+        }
+
+        const scrollY = window.scrollY;
+        const maxScroll = document.body.scrollHeight - window.innerHeight;
+        
+        if (maxScroll > 0) {
+          const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+          updateScrollAnimation(progress);
+          updateSceneScroll(progress);
+          
+          // Mostrar Botón Flotante si se pasa de la primera sección (10% del scroll)
+          const stickyCta = document.getElementById('sticky-cta');
+          if (stickyCta) {
+            if (progress > 0.1) {
+              stickyCta.classList.add('visible');
+            } else {
+              stickyCta.classList.remove('visible');
+            }
+          }
+        }
+        isScrolling = false;
+      });
+      isScrolling = true;
+    }
   });
 
   // PASO 5: Loop de renderizado

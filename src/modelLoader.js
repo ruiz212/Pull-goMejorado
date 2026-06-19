@@ -10,8 +10,17 @@ let strapMeshes = [];
 let allMeshes = [];
 let basePositionY = 0;
 
-const gltfLoader = new GLTFLoader();
-const textureLoader = new THREE.TextureLoader();
+const loadingManager = new THREE.LoadingManager();
+loadingManager.onProgress = (url, itemsLoaded, itemsTotal) => {
+  const percent = Math.round((itemsLoaded / itemsTotal) * 100);
+  const textEl = document.getElementById('loading-text');
+  if (textEl) {
+    textEl.innerText = `${percent}%`;
+  }
+};
+
+const gltfLoader = new GLTFLoader(loadingManager);
+const textureLoader = new THREE.TextureLoader(loadingManager);
 
 // Mapas procedurales
 let bumpMap = null;

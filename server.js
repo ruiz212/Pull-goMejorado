@@ -36,6 +36,7 @@ const reservationSchema = new mongoose.Schema({
     colorSolido: String,
     tipoCorrea: String
   },
+  cantidad: { type: Number, default: 1, min: 1 },
   fecha: { type: Date, default: Date.now }
 });
 
@@ -44,13 +45,20 @@ const Reservation = mongoose.model('Reservation', reservationSchema);
 // Rutas API
 app.post('/api/reservations', async (req, res) => {
   try {
-    const { nombre, correo, telefono, configuracion } = req.body;
+    const { nombre, correo, telefono, configuracion, cantidad } = req.body;
     
+    // Validación: No permitir correos duplicados
+    const existingReservation = await Reservation.findOne({ correo });
+    if (existingReservation) {
+      return res.status(400).json({ success: false, message: 'Ya existe una reserva registrada con este correo.' });
+    }
+
     const newReservation = new Reservation({
       nombre,
       correo,
       telefono,
-      configuracion
+      configuracion,
+      cantidad: cantidad || 1
     });
 
     await newReservation.save();

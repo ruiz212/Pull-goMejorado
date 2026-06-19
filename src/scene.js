@@ -73,19 +73,21 @@ function generateStudioHDRI(renderer) {
 
 export function initScene(canvas) {
   scene = new THREE.Scene();
-  scene.background = new THREE.Color('#111111');
+  scene.background = new THREE.Color('#050505');
 
   camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(0, 1.2, 3.5);
 
+  const isMobile = window.innerWidth <= 768;
+
   renderer = new THREE.WebGLRenderer({ 
     canvas, 
-    antialias: true,
+    antialias: !isMobile, // Desactivar en móvil para ganar FPS con EffectComposer
     powerPreference: "high-performance",
-    alpha: false
+    alpha: false // Usamos el color de fondo de la escena directamente
   });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio, 2)); // Evitar pintar 4x pixeles en móvil
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2; // Ligeramente más oscuro para que resalte el Bloom
   renderer.outputColorSpace = THREE.SRGBColorSpace; // Corrección de color precisa
@@ -110,9 +112,8 @@ export function initScene(canvas) {
   const studioEnv = generateStudioHDRI(renderer);
   scene.environment = studioEnv;
 
-  // ─── Una sola luz direccional SOLO para proyectar sombras ───
-  // (No contribuye significativamente al color, solo genera la sombra de contacto)
-  const shadowLight = new THREE.DirectionalLight(0xffffff, 0.4);
+  // ─── Luces Direccionales (Sombras y Contorno) ───
+  const shadowLight = new THREE.DirectionalLight(0xffffff, 0.8); // Luz principal más fuerte
   shadowLight.position.set(2, 6, 3);
   shadowLight.castShadow = true;
   shadowLight.shadow.mapSize.width = 2048;
@@ -124,8 +125,18 @@ export function initScene(canvas) {
   shadowLight.shadow.camera.top = 3;
   shadowLight.shadow.camera.bottom = -3;
   shadowLight.shadow.bias = -0.0001;
-  shadowLight.shadow.radius = 6; // Sombras suaves
+  shadowLight.shadow.radius = 6;
   scene.add(shadowLight);
+
+  // Rim Light (Luz trasera de contorno cyan/blanca para que el bolso negro destaque sobre fondo negro)
+  const rimLight = new THREE.DirectionalLight(0x00d4ff, 2.5); // Intensidad muy alta para perfilar
+  rimLight.position.set(-3, 2, -5);
+  scene.add(rimLight);
+  
+  // Fill Light suave desde la izquierda
+  const fillLight = new THREE.DirectionalLight(0xaaaaaa, 0.5);
+  fillLight.position.set(-5, 0, 3);
+  scene.add(fillLight);
 
   // ─── Plano invisible que recibe sombras suaves ───
   const groundGeo = new THREE.PlaneGeometry(20, 20);
@@ -378,7 +389,7 @@ export function setMobileDesignModeOffset(isActive) {
   if (window.innerWidth <= 1000 && controls) {
     if (isActive) {
       // Sube visualmente el bolso bajando el objetivo de la cámara
-      controls.target.set(0, -1.5, 0); // Empuja el bolso bien arriba (para dejar 60vh al panel)
+      controls.target.set(0, -0.6, 0); // Empuja el bolso arriba (para dejar 50vh al panel)
     } else {
       // Regresa al offset normal de móvil
       controls.target.set(0, baseTarget.y, 0); 

@@ -6,7 +6,8 @@
   <title>Pull & Go - La revolución del empaque instantáneo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800&family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800&family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -16,6 +17,7 @@
     <canvas id="webgl-canvas"></canvas>
     <div class="loading-status" id="loading-spinner">
       <div class="spinner"></div>
+      <div id="loading-text" style="color: var(--accent); margin-top: 1rem; font-size: 1.1rem; font-weight: 700; text-align: center;">0%</div>
     </div>
   </div>
 
@@ -39,6 +41,9 @@
     <!-- PANTALLA 1: HÉROE -->
     <section class="story-section hero-section" id="section-1">
       <div class="content-block">
+        <div class="social-proof-hero">
+          <span class="stars">⭐⭐⭐⭐⭐</span> <span class="rating-text">4.9/5 (24 Reservas hoy)</span>
+        </div>
         <h1 class="hero-title">Pull & Go</h1>
         <p class="hero-subtitle">Un bolso tipo Tote expandible de cierre rápido que se despliega por completo en una superficie plana y se compacta en segundos mediante tensión manual.</p>
         <div class="scroll-indicator">
@@ -199,6 +204,7 @@
         <div style="text-decoration: line-through; color: var(--text-secondary); font-size: 1.1rem;">C$ 940.00</div>
         <div class="price-tag" style="margin-bottom: 0;">C$ 799.00</div>
         <div style="font-size: 0.8rem; color: var(--accent); margin-top: 0.5rem; font-weight: 600;">
+          <div class="urgency-tag">🔴 Solo 3 unidades restantes con regalo</div>
           🎉 Oferta Especial de Apertura:<br>
           <span style="color: var(--text-secondary); font-weight: 400;">Accesorio de regalo incluido + 5% extra a los 5 primeros compradores.</span>
         </div>
@@ -229,6 +235,10 @@
           <label>Teléfono o WhatsApp</label>
           <input type="tel" id="res-telefono" required placeholder="+505 8888 8888">
         </div>
+        <div class="form-group">
+          <label>Cantidad de Bolsos</label>
+          <input type="number" id="res-cantidad" required min="1" max="10" value="1">
+        </div>
         
         <button type="submit" id="btn-submit-reservation" class="submit-res-btn">CONFIRMAR RESERVA</button>
       </form>
@@ -242,6 +252,9 @@
       </div>
     </div>
   </div>
+
+  <!-- BOTÓN CTA FLOTANTE -->
+  <button id="sticky-cta" class="sticky-cta">DISEÑAR Y COMPRAR</button>
 
   <script type="module" src="/src/main.js"></script>
 </body>
